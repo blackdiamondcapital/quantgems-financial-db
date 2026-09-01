@@ -90,7 +90,7 @@ async function loadRows() {
     })
     const data = json?.data || {}
     rows.value = data.rows || []
-    columns.value = (data.columns || []).slice(0, 36)
+    columns.value = (data.columns || []).filter((c) => !/^raw_/i.test(String(c))).slice(0, 48)
     applyColumnLabels(data.columnLabels, data.columns)
     total.value = Number(data.total || 0)
   } catch (e) {

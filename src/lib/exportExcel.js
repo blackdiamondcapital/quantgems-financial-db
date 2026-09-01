@@ -16,9 +16,11 @@ export function fileStamp() {
   return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}`
 }
 
+import { resolveColumnLabel } from './columnLabels.js'
+
 export async function downloadWorkbook({ sheetName, columns, rows, filename, columnLabels = {} }) {
   const XLSX = await import('xlsx')
-  const headerLabels = columns.map((c) => String(columnLabels[c] || c))
+  const headerLabels = columns.map((c) => resolveColumnLabel(c, columnLabels))
   const aoa = [
     headerLabels,
     ...rows.map((row) => columns.map((col) => cellValue(row?.[col]))),
