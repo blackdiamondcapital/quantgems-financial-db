@@ -1,0 +1,17 @@
+{
+  "name": "quantgems-findb-site",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 5182",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 4182"
+  },
+  "dependencies": {
+    "@vitejs/plugin-vue": "^6.0.1",
+    "vite": "^7.1.6",
+    "vue": "^3.5.21",
+    "xlsx": "^0.18.5"
+  }
+}
