@@ -16,12 +16,12 @@ export function fileStamp() {
   return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}`
 }
 
-export async function downloadWorkbook({ sheetName, columns, rows, filename }) {
+export async function downloadWorkbook({ sheetName, columns, rows, filename, columnLabels = {} }) {
   const XLSX = await import('xlsx')
-  const header = columns.map((c) => String(c))
+  const headerLabels = columns.map((c) => String(columnLabels[c] || c))
   const aoa = [
-    header,
-    ...rows.map((row) => header.map((col) => cellValue(row?.[col]))),
+    headerLabels,
+    ...rows.map((row) => columns.map((col) => cellValue(row?.[col]))),
   ]
   const ws = XLSX.utils.aoa_to_sheet(aoa)
   const wb = XLSX.utils.book_new()

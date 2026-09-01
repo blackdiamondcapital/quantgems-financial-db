@@ -2,6 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { fetchCatalog, fetchTableExport, fetchTableRows } from '../api.js'
 import { downloadWorkbook, fileStamp } from '../lib/exportExcel.js'
+import { mergeColumnLabels, resolveColumnLabel } from '../lib/columnLabels.js'
 
 const props = defineProps({
   allowed: { type: Boolean, default: false },
@@ -14,6 +15,7 @@ const loading = ref(false)
 const error = ref('')
 const rows = ref([])
 const columns = ref([])
+const columnLabels = ref({})
 const total = ref(0)
 const offset = ref(0)
 const limit = 40
@@ -37,6 +39,14 @@ function currentFilters() {
     period: period.value,
     q: q.value,
   }
+}
+
+function labelFor(column) {
+  return resolveColumnLabel(column, columnLabels.value)
+}
+
+function applyColumnLabels(apiLabels, cols) {
+  columnLabels.value = mergeColumnLabels(apiLabels, cols)
 }
 
 function formatCell(col, value) {
@@ -81,10 +91,12 @@ async function loadRows() {
     const data = json?.data || {}
     rows.value = data.rows || []
     columns.value = (data.columns || []).slice(0, 36)
+    applyColumnLabels(data.columnLabels, data.columns)
     total.value = Number(data.total || 0)
   } catch (e) {
     rows.value = []
     columns.value = e?.body?.data?.columns || []
+    applyColumnLabels(e?.body?.data?.columnLabels, columns.value)
     total.value = 0
     error.value = e?.message || '查詢失敗'
   } finally {
@@ -114,6 +126,7 @@ async function collectRowsByPaging() {
     })
     const data = json?.data || {}
     cols = data.columns || cols
+    if (data.columnLabels || data.columns) applyColumnLabels(data.columnLabels, data.columns || cols)
     totalCount = Number(data.total || 0)
     const batch = data.rows || []
     all.push(...batch)
@@ -136,6 +149,7 @@ async function exportExcel() {
       const json = await fetchTableExport(activeId.value, currentFilters())
       const data = json?.data || {}
       columnsOut = data.columns || []
+      applyColumnLabels(data.columnLabels, columnsOut)
       rowsOut = data.rows || []
       totalCount = Number(data.total || 0)
       truncated = Boolean(data.truncated)
@@ -157,6 +171,7 @@ async function exportExcel() {
       sheetName: label,
       columns: columnsOut,
       rows: rowsOut,
+      columnLabels: columnLabels.value,
       filename: `QuantGems_${activeId.value}_${tag}_${fileStamp()}.xlsx`,
     })
     exportNote.value = truncated
@@ -187,7 +202,7 @@ onMounted(async () => {
 })
 
 watch(() => props.allowed, (ok) => { if (ok) loadRows() })
-watch(activeId, () => { offset.value = 0; exportNote.value = ''; loadRows() })
+watch(activeId, () => { offset.value = 0; exportNote.value = ''; columnLabels.value = {}; loadRows() })
 </script>
 
 <template>
@@ -256,7 +271,7 @@ watch(activeId, () => { offset.value = 0; exportNote.value = ''; loadRows() })
         <table class="data-table">
           <thead>
             <tr>
-              <th v-for="col in columns" :key="col">{{ col }}</th>
+              <th v-for="col in columns" :key="col">{{ labelFor(col) }}</th>
             </tr>
           </thead>
           <tbody>
