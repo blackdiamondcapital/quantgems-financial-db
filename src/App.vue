@@ -14,7 +14,7 @@ const canUseDb = computed(() => {
   if (!u) return false
   if (String(u.role || '').toLowerCase() === 'admin') return true
   const plan = String(u.plan || '').toLowerCase()
-  return plan === 'prime' || plan === 'admin' || plan === 'enterprise'
+  return plan === 'admin'
 })
 
 function openGoogleLogin() {
@@ -46,13 +46,13 @@ onMounted(() => {
     </div>
 
     <section v-if="!isAuthenticated" class="gate">
-      <p>請先以 QuantGems 帳號登入。本站讀取 Neon 台股多表（股價、法人、月營收、三大報表、權證），僅 Prime／Admin 可查。資料僅供研究參考，不構成投資建議。</p>
+      <p>請先以 QuantGems 帳號登入。本站讀取 Neon 台股多表（股價、法人、月營收、三大報表），僅 Admin 可查。資料僅供研究參考，不構成投資建議。</p>
       <button type="button" class="gate-btn" @click="openGoogleLogin">Google 登入</button>
     </section>
 
     <section v-else-if="!canUseDb" class="gate">
-      <p>金融資料庫為 Prime 企業版功能。請至主站升級後再查表。</p>
-      <a class="gate-btn" :href="PRICING_URL" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;text-decoration:none">查看方案</a>
+      <p>金融資料庫僅限 Admin 權限使用。</p>
+      <a class="gate-btn" :href="MAIN_SITE_URL" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;text-decoration:none">返回主站</a>
     </section>
 
     <Workspace v-else :allowed="canUseDb" />
